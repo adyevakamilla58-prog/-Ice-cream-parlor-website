@@ -1,0 +1,214 @@
+name: Меню
+description: |-
+
+  Работа с каталогом товаров (меню)
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/menu
+    metadata:
+      custom: []
+      groupName: Меню
+      groupDescription: |-
+
+        Работа с каталогом товаров (меню)
+      subgroup: null
+      subgroupDescription: null
+      title: 'Получить список товаров с фильтрами'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers: []
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      format:
+        custom: []
+        name: format
+        description: 'Фильтр по формату (scoops, cake и т.д.)'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      category_id:
+        custom: []
+        name: category_id
+        description: 'Фильтр по категории'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      new:
+        custom: []
+        name: new
+        description: 'Только новинки'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      promo:
+        custom: []
+        name: promo
+        description: 'Только акционные'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      search:
+        custom: []
+        name: search
+        description: 'Поиск по названию'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      sort:
+        custom: []
+        name: sort
+        description: 'Поле для сортировки'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanQueryParameters:
+      format: architecto
+      category_id: 16
+      new: false
+      promo: false
+      search: architecto
+      sort: architecto
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+            "products": [ProductResource],
+            "count": 15
+          }
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/menu/{slug}'
+    metadata:
+      custom: []
+      groupName: Меню
+      groupDescription: |-
+
+        Работа с каталогом товаров (меню)
+      subgroup: null
+      subgroupDescription: null
+      title: 'Получить один продукт по slug'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers: []
+    urlParameters:
+      slug:
+        custom: []
+        name: slug
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      slug: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"product": ProductResource}'
+        headers: []
+        description: ''
+      -
+        custom: []
+        status: 404
+        content: 'Товар не найден'
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/new-products
+    metadata:
+      custom: []
+      groupName: Меню
+      groupDescription: |-
+
+        Работа с каталогом товаров (меню)
+      subgroup: null
+      subgroupDescription: null
+      title: 'Получить новинки'
+      description: ''
+      authenticated: false
+      deprecated: false
+    headers: []
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+            "products": [ProductResource],
+            "count": 5
+          }
+        headers: []
+        description: ''
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

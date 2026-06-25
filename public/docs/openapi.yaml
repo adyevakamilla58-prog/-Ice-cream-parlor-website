@@ -1,0 +1,954 @@
+openapi: 3.0.3
+info:
+  title: 'Sweet Bear API'
+  description: 'API для интернет-магазина мороженого Sweet Bear'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost:8000'
+tags:
+  -
+    name: Auth
+    description: "\nУправление авторизацией пользователей\n\nВключает регистрацию, вход, получение профиля и выход."
+  -
+    name: Endpoints
+    description: ''
+  -
+    name: Заказы
+    description: "\nОформление и просмотр заказов"
+  -
+    name: Кафе
+    description: "\nУправление информацией о кафе"
+  -
+    name: Корзина
+    description: "\nРабота с корзиной пользователя.\nПоддерживает как авторизованных пользователей, так и гостей (через сессию)."
+  -
+    name: 'Кухня / Панель сотрудников'
+    description: "\nЭндпоинты для сотрудников кафе (кондитеры, администраторы).\nТребует middleware `staff`."
+  -
+    name: Меню
+    description: "\nРабота с каталогом товаров (меню)"
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'You can retrieve your token by logging in via /api/login.'
+security:
+  -
+    default: []
+paths:
+  /api/register:
+    post:
+      summary: 'Регистрация нового пользователя'
+      operationId: ''
+      description: 'Создаёт нового пользователя и сразу авторизует его.'
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Регистрация успешна'
+                  user:
+                    id: 1
+                    first_name: Камилла
+                    last_name: Адыева
+                    email: kamilla@gmail.com
+                    phone: null
+                    role: customer
+                    avatar: null
+                    provider: null
+                properties:
+                  message:
+                    type: string
+                    example: 'Регистрация успешна'
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      first_name:
+                        type: string
+                        example: Камилла
+                      last_name:
+                        type: string
+                        example: Адыева
+                      email:
+                        type: string
+                        example: kamilla@gmail.com
+                      phone:
+                        type: string
+                        example: null
+                        nullable: true
+                      role:
+                        type: string
+                        example: customer
+                      avatar:
+                        type: string
+                        example: null
+                        nullable: true
+                      provider:
+                        type: string
+                        example: null
+                        nullable: true
+        422:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"message": "Ошибка авторизации", "errors": {...}}'
+        500:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Ошибка при регистрации'
+                properties:
+                  message:
+                    type: string
+                    example: 'Ошибка при регистрации'
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                first_name:
+                  type: string
+                  description: 'Имя (макс. 80 символов)'
+                  example: architecto
+                last_name:
+                  type: string
+                  description: 'Фамилия (макс. 80 символов)'
+                  example: architecto
+                email:
+                  type: string
+                  description: 'Уникальный email'
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: 'Минимум 6 символов + подтверждение'
+                  example: '|]|{+-'
+                phone:
+                  type: string
+                  description: 'nullable Номер телефона'
+                  example: architecto
+                address:
+                  type: string
+                  description: 'nullable Адрес'
+                  example: architecto
+              required:
+                - first_name
+                - last_name
+                - email
+                - password
+      security: []
+  /api/login:
+    post:
+      summary: 'Вход в систему (авторизация)'
+      operationId: ''
+      description: 'Авторизация по email и паролю.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "{\n  \"message\": \"Вход выполнен успешно\",\n  \"user\": { ... }\n}"
+        422:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"message": "Ошибка авторизации", "errors": {...}}'
+        500:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Ошибка при входе'
+                properties:
+                  message:
+                    type: string
+                    example: 'Ошибка при входе'
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: ''
+                  example: gbailey@example.net
+                password:
+                  type: string
+                  description: ''
+                  example: '|]|{+-'
+                remember:
+                  type: boolean
+                  description: 'nullable Запомнить меня'
+                  example: false
+              required:
+                - email
+                - password
+      security: []
+  /api/user:
+    get:
+      summary: 'Получить данные текущего пользователя'
+      operationId: ''
+      description: 'Возвращает информацию о пользователе по токену.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  id: 1
+                  first_name: Камилла
+                  last_name: Адыева
+                  email: kamilla@example.com
+                  phone: '+79991234567'
+                  role: customer
+                  avatar: null
+                  provider: null
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  first_name:
+                    type: string
+                    example: Камилла
+                  last_name:
+                    type: string
+                    example: Адыева
+                  email:
+                    type: string
+                    example: kamilla@example.com
+                  phone:
+                    type: string
+                    example: '+79991234567'
+                  role:
+                    type: string
+                    example: customer
+                  avatar:
+                    type: string
+                    example: null
+                    nullable: true
+                  provider:
+                    type: string
+                    example: null
+                    nullable: true
+        401:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Не авторизован'
+                properties:
+                  message:
+                    type: string
+                    example: 'Не авторизован'
+      tags:
+        - Auth
+  /api/logout:
+    post:
+      summary: 'Выход из системы'
+      operationId: ''
+      description: 'Удаляет текущий Sanctum-токен и инвалидирует сессию.'
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Вы вышли из системы'
+                properties:
+                  message:
+                    type: string
+                    example: 'Вы вышли из системы'
+        500:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Ошибка при выходе'
+                properties:
+                  message:
+                    type: string
+                    example: 'Ошибка при выходе'
+      tags:
+        - Auth
+  /sanctum/csrf-cookie:
+    get:
+      summary: 'Return an empty response simply to trigger the storage of the CSRF cookie in the browser.'
+      operationId: returnAnEmptyResponseSimplyToTriggerTheStorageOfTheCSRFCookieInTheBrowser
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+  /up:
+    get:
+      summary: ''
+      operationId: getUp
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+  '/auth/{provider}/redirect':
+    get:
+      summary: 'Шаг 1: Перенаправляем пользователя к провайдеру.'
+      operationId: '1'
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: provider
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/auth/{provider}/callback':
+    get:
+      summary: 'Шаг 2: Обрабатываем callback от провайдера.'
+      operationId: 2Callback
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: provider
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /auth/me:
+    get:
+      summary: ''
+      operationId: getAuthMe
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+  '/storage/{path}':
+    get:
+      summary: ''
+      operationId: getStoragePath
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    put:
+      summary: ''
+      operationId: putStoragePath
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Endpoints
+      security: []
+    parameters:
+      -
+        in: path
+        name: path
+        description: ''
+        example: '|{+-0p'
+        required: true
+        schema:
+          type: string
+  /api/orders:
+    post:
+      summary: 'Создать новый заказ'
+      operationId: ''
+      description: "Оформляет заказ из корзины с имитацией оплаты картой.\nПосле успешной оплаты корзина очищается."
+      parameters: []
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Заказ успешно оформлен'
+                  order_number: SB-20250622-ABC123
+                  order_id: 45
+                  total: 1250.5
+                properties:
+                  message:
+                    type: string
+                    example: 'Заказ успешно оформлен'
+                  order_number:
+                    type: string
+                    example: SB-20250622-ABC123
+                  order_id:
+                    type: integer
+                    example: 45
+                  total:
+                    type: number
+                    example: 1250.5
+        402:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: 'Платёж отклонён'
+        422:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: 'Ошибки валидации'
+        500:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: 'Ошибка сервера'
+      tags:
+        - Заказы
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cafe_id:
+                  type: integer
+                  description: 'ID кафе'
+                  example: 16
+                contact_name:
+                  type: string
+                  description: ''
+                  example: architecto
+                contact_phone:
+                  type: string
+                  description: ''
+                  example: architecto
+                contact_email:
+                  type: string
+                  description: ''
+                  example: gbailey@example.net
+                scheduled_at:
+                  type: string|null
+                  description: 'Дата и время (ISO)'
+                  example: architecto
+                comment:
+                  type: string|null
+                  description: 'Комментарий к заказу'
+                  example: architecto
+                cart:
+                  type: array
+                  description: 'Массив товаров из корзины'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+                card_number:
+                  type: string
+                  description: '(имитация: начинается с 4)'
+                  example: architecto
+                card_expiry:
+                  type: string
+                  description: (MM/YY)
+                  example: architecto
+                card_cvv:
+                  type: string
+                  description: ''
+                  example: architecto
+              required:
+                - cafe_id
+                - contact_name
+                - contact_phone
+                - contact_email
+                - cart
+                - card_number
+                - card_expiry
+                - card_cvv
+  /api/orders/my:
+    get:
+      summary: 'Получить все заказы текущего пользователя'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "{\n  \"orders\": [\n    {\n      \"id\": 45,\n      \"order_number\": \"SB-...\",\n      \"status\": \"pending\",\n      \"status_label\": \"Ожидает подтверждения\",\n      ...\n    }\n  ]\n}"
+      tags:
+        - Заказы
+  '/api/orders/{orderId}':
+    get:
+      summary: ''
+      operationId: getApiOrdersOrderId
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - Заказы
+      security: []
+    parameters:
+      -
+        in: path
+        name: orderId
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/cafes:
+    get:
+      summary: 'Получить список активных кафе'
+      operationId: ''
+      description: "Возвращает все активные кафе с координатами и графиком работы.\nИспользуется на странице выбора кафе при оформлении заказа."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  cafes:
+                    -
+                      id: 1
+                      name: 'Sweet Bear - Центральное'
+                      address: 'Ижевск, ул. Пушкина, 100'
+                      lat: 56.8527
+                      lng: 53.2049
+                      opens_at: '09:00'
+                      closes_at: '21:00'
+                      phone: '+79991234567'
+                properties:
+                  cafes:
+                    type: array
+                    example:
+                      -
+                        id: 1
+                        name: 'Sweet Bear - Центральное'
+                        address: 'Ижевск, ул. Пушкина, 100'
+                        lat: 56.8527
+                        lng: 53.2049
+                        opens_at: '09:00'
+                        closes_at: '21:00'
+                        phone: '+79991234567'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: 'Sweet Bear - Центральное'
+                        address:
+                          type: string
+                          example: 'Ижевск, ул. Пушкина, 100'
+                        lat:
+                          type: number
+                          example: 56.8527
+                        lng:
+                          type: number
+                          example: 53.2049
+                        opens_at:
+                          type: string
+                          example: '09:00'
+                        closes_at:
+                          type: string
+                          example: '21:00'
+                        phone:
+                          type: string
+                          example: '+79991234567'
+      tags:
+        - Кафе
+      security: []
+  /api/cart:
+    get:
+      summary: 'Получить содержимое корзины'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "{\n  \"cart\": [array of items],\n  \"total\": 1250.50,\n  \"count\": 3\n}"
+      tags:
+        - Корзина
+      security: []
+  /api/cart/add:
+    post:
+      summary: 'Добавить товар в корзину'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+      tags:
+        - Корзина
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                  description: ''
+                  example: 16
+                quantity:
+                  type: integer
+                  description: 'optional (по умолчанию 1)'
+                  example: 16
+              required:
+                - product_id
+      security: []
+  '/api/cart/update/{productId}':
+    put:
+      summary: 'Обновить количество товара'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+      tags:
+        - Корзина
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  description: ''
+                  example: 16
+              required:
+                - quantity
+      security: []
+    parameters:
+      -
+        in: path
+        name: productId
+        description: ''
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/cart/remove/{productId}':
+    delete:
+      summary: 'Удалить товар из корзины'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+      tags:
+        - Корзина
+      security: []
+    parameters:
+      -
+        in: path
+        name: productId
+        description: ''
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/cart/clear:
+    delete:
+      summary: 'Полностью очистить корзину'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: true
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+      tags:
+        - Корзина
+      security: []
+  /api/kitchen/orders:
+    get:
+      summary: 'Получить список активных заказов для кухни'
+      operationId: ''
+      description: "Возвращает заказы в статусах: pending, accepted, preparing, ready.\nИспользуется в панели кондитера."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "{\n  \"orders\": [\n    {\n      \"id\": 45,\n      \"order_number\": \"SB-...\",\n      \"status\": \"preparing\",\n      \"status_label\": \"Готовится\",\n      \"cafe_name\": \"...\",\n      \"items\": [...]\n    }\n  ]\n}"
+      tags:
+        - 'Кухня / Панель сотрудников'
+  '/api/kitchen/orders/{orderId}':
+    get:
+      summary: ''
+      operationId: getApiKitchenOrdersOrderId
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - 'Кухня / Панель сотрудников'
+      security: []
+    parameters:
+      -
+        in: path
+        name: orderId
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+  '/api/kitchen/orders/{orderId}/status':
+    put:
+      summary: 'Получить детальную информацию по заказу (для кухни)'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses: {  }
+      tags:
+        - 'Кухня / Панель сотрудников'
+    parameters:
+      -
+        in: path
+        name: orderId
+        description: ''
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/menu:
+    get:
+      summary: 'Получить список товаров с фильтрами'
+      operationId: ''
+      description: ''
+      parameters:
+        -
+          in: query
+          name: format
+          description: 'Фильтр по формату (scoops, cake и т.д.)'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'Фильтр по формату (scoops, cake и т.д.)'
+            example: architecto
+        -
+          in: query
+          name: category_id
+          description: 'Фильтр по категории'
+          example: 16
+          required: false
+          schema:
+            type: integer
+            description: 'Фильтр по категории'
+            example: 16
+        -
+          in: query
+          name: new
+          description: 'Только новинки'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'Только новинки'
+            example: false
+        -
+          in: query
+          name: promo
+          description: 'Только акционные'
+          example: false
+          required: false
+          schema:
+            type: boolean
+            description: 'Только акционные'
+            example: false
+        -
+          in: query
+          name: search
+          description: 'Поиск по названию'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'Поиск по названию'
+            example: architecto
+        -
+          in: query
+          name: sort
+          description: 'Поле для сортировки'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'Поле для сортировки'
+            example: architecto
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "{\n  \"products\": [ProductResource],\n  \"count\": 15\n}"
+      tags:
+        - Меню
+      security: []
+  '/api/menu/{slug}':
+    get:
+      summary: 'Получить один продукт по slug'
+      operationId: Slug
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"product": ProductResource}'
+        404:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: 'Товар не найден'
+      tags:
+        - Меню
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: ''
+        example: architecto
+        required: true
+        schema:
+          type: string
+  /api/new-products:
+    get:
+      summary: 'Получить новинки'
+      operationId: ''
+      description: ''
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "{\n  \"products\": [ProductResource],\n  \"count\": 5\n}"
+      tags:
+        - Меню
+      security: []
