@@ -19,7 +19,6 @@ class AuthServiceTest extends TestCase
         parent::setUp();
         $this->authService = app(AuthService::class);
 
-        // Важно для тестов, где используется сессия
         if (!request()->hasSession()) {
             request()->setLaravelSession(app('session.store'));
         }

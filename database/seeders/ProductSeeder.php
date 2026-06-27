@@ -345,8 +345,8 @@ class ProductSeeder extends Seeder
 
         foreach ($products as $product) {
             Product::updateOrCreate(
-                ['slug' => $product['slug']], // ✅ Берём слаг из текущего элемента массива
-                $product // ✅ Передаём весь массив данных для обновления/создания
+                ['slug' => $product['slug']],
+                $product 
             );
         }
     }

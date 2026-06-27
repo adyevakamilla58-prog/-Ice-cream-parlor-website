@@ -35,7 +35,12 @@ php artisan serve
 # Frontend
 cd frontend  
 npm run dev
-# Фронтенд: http://localhost:5173
+# Фронтенд: http://localhost:5173`
+
+# Для входа в панель повара введите: 
+Email: chef@sweetbear.ru
+Пароль: chef123
+
 
 ## Дополнительные команды
 php artisan migrate:fresh --seed     # сбросить БД и заполнить заново

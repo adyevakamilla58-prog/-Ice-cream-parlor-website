@@ -15,7 +15,6 @@ class OrderService
     public function createOrder(array $data, array $cartItems): Order
     {
         return DB::transaction(function () use ($data, $cartItems) {
-            // 1. Проверяем наличие товаров и считаем сумму
             $orderItems = [];
             $totalAmount = 0;
 
@@ -60,7 +59,6 @@ class OrderService
                 'comment'        => $data['comment'] ?? null,
             ]);
 
-            // 3. Создаём позиции заказа
             foreach ($orderItems as $item) {
                 $order->items()->create($item);
             }

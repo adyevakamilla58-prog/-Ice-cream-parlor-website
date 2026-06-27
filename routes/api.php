@@ -8,26 +8,26 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\CafeController;
 use App\Http\Controllers\Api\KitchenController;
 
-// Публичные роуты
+// публичные роуты
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->name('login');;
 
-// Меню
+// меню
 Route::get('/menu', [MenuController::class, 'index']);
 Route::get('/menu/{slug}', [MenuController::class, 'show']);
 Route::get('/new-products', [MenuController::class, 'newProducts']);
 
-// Кафе
+// кафе
 Route::get('/cafes', [CafeController::class, 'index']);
 
-// Корзина
+// корзина
 Route::get('/cart', [CartController::class, 'index']);
 Route::post('/cart/add', [CartController::class, 'add']);
 Route::put('/cart/update/{productId}', [CartController::class, 'update']);
 Route::delete('/cart/remove/{productId}', [CartController::class, 'remove']);
 Route::delete('/cart/clear', [CartController::class, 'clear']);
 
-// Заказы (требуют авторизации)
+// заказы (требуют авторизации)
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -37,7 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders/{orderId}', [OrderController::class, 'show']);
 });
 
-// Панель кондитера (требует роль staff)
+// панель кондитера (требует роль staff)
 Route::middleware(['auth:sanctum', 'staff'])->group(function () {
     Route::get('/kitchen/orders', [KitchenController::class, 'activeOrders']);
     Route::get('/kitchen/orders/{orderId}', [KitchenController::class, 'show']);
