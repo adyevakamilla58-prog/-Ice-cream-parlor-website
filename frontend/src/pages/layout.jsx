@@ -19,30 +19,9 @@ export default function Layout({ children }) {
             }
         })
         .then(res => res.ok ? res.json() : null)
-        .then(data => {
-            if (data) {
-                setUser(data);
-            }
-        })
+        .then(data => setUser(data))
         .catch(() => setUser(null));
     }, []);
-
-    const handleLogout = async () => {
-        try {
-            await fetch(`${API_URL}/api/logout`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                }
-            });
-            setUser(null);
-            navigate('/');
-        } catch (err) {
-            console.error('Ошибка выхода:', err);
-        }
-    };
 
     return (
         <>
@@ -69,21 +48,9 @@ export default function Layout({ children }) {
 
                         <div className="header_user">
                             {user ? (
-                                <>
-                                    {(user.role === 'chef' || user.role === 'admin') && (
-                                        <button onClick={() => navigate('/kitchen')}>
-                                            Панель кондитера
-                                        </button>
-                                    )}
-
-                                    {user.role !== 'chef' && user.role !== 'admin' && (
-                                        <button onClick={() => navigate('/dashboard')}>
-                                            Личный кабинет
-                                        </button>
-                                    )}
-
-                                    <button onClick={handleLogout}>Выйти</button>
-                                </>
+                                <button onClick={() => navigate('/dashboard')}>
+                                    Личный кабинет
+                                </button>
                             ) : (
                                 <>
                                     <button onClick={() => navigate('/login')}>Вход</button>

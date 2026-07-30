@@ -11,19 +11,11 @@ use Laravel\Socialite\Facades\Socialite;
 
 class OAuthController extends Controller
 {
-    // Список поддерживаемых провайдеров
     private const ALLOWED_PROVIDERS = ['google', 'github'];
 
     public function __construct(
         private readonly OAuthService $oauthService
     ) {}
-
-    /**
-     * Шаг 1: Перенаправляем пользователя к провайдеру.
-     */
-    /**
-     * Шаг 1: Перенаправляем пользователя к провайдеру.
-     */
     public function redirect(string $provider): RedirectResponse
     {
         if (!$this->isValidProvider($provider)) {
@@ -33,11 +25,10 @@ class OAuthController extends Controller
         try {
             Log::info('OAuth Redirect started', ['provider' => $provider]);
 
-            // Для Google добавляем параметр prompt=select_account
             if ($provider === 'google') {
                 return Socialite::driver('google')
                     ->with([
-                        'prompt' => 'select_account', // ← Показывает выбор аккаунта
+                        'prompt' => 'select_account', 
                     ])
                     ->redirect();
             }
@@ -56,9 +47,6 @@ class OAuthController extends Controller
         }
     }
 
-    /**
-     * Шаг 2: Обрабатываем callback от провайдера.
-     */
     public function callback(string $provider): RedirectResponse
     {
         if (!$this->isValidProvider($provider)) {
@@ -97,7 +85,6 @@ class OAuthController extends Controller
 
             Log::info('User successfully logged in', ['user_id' => $user->id]);
 
-            // Редирект на дашборд с параметром успеха
             return redirect('http://localhost:5173/dashboard?oauth=success');
 
         } catch (\Exception $e) {
@@ -112,9 +99,6 @@ class OAuthController extends Controller
         }
     }
 
-    /**
-     * Проверка валидности провайдера.
-     */
     private function isValidProvider(string $provider): bool
     {
         return in_array($provider, self::ALLOWED_PROVIDERS, true);

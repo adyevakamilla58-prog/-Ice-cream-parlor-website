@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import OrderCard from '../components/OrderCard';
 
 export default function Dashboard() {
     const [user, setUser] = useState(null);
-    const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [ordersLoading, setOrdersLoading] = useState(true);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
+
     const API_URL = 'http://localhost:8000';
 
     useEffect(() => {
@@ -28,10 +26,7 @@ export default function Dashboard() {
                 }
 
                 const data = await res.json();
-                setUser(data);
-                
-                // ❌ УБРАЛИ редирект chef/admin на /kitchen
-                // Теперь они видят свой dashboard
+                setUser(data); 
             } catch (err) {
                 console.error('Ошибка авторизации:', err);
                 navigate('/login');
@@ -44,32 +39,10 @@ export default function Dashboard() {
     }, [navigate]);
 
     useEffect(() => {
-        if (user) {
-            fetchOrders();
+        if (searchParams.get('oauth') === 'success') {
+            console.log('Успешный вход через Google');
         }
-    }, [user]);
-
-    const fetchOrders = async () => {
-        try {
-            const res = await fetch(`${API_URL}/api/orders/my`, {
-                method: 'GET',
-                credentials: 'include',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                }
-            });
-
-            if (res.ok) {
-                const data = await res.json();
-                setOrders(data.orders);
-            }
-        } catch (err) {
-            console.error('Ошибка загрузки заказов:', err);
-        } finally {
-            setOrdersLoading(false);
-        }
-    };
+    }, [searchParams]);
 
     const handleLogout = async () => {
         try {
@@ -112,28 +85,9 @@ export default function Dashboard() {
                             <p>{user.email}</p>
                         </div>
                     </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                        {/* ✅ Кнопка для chef/admin — переход в панель кондитера */}
-                        {(user.role === 'chef' || user.role === 'admin') && (
-                            <button 
-                                onClick={() => navigate('/kitchen')}
-                                style={{
-                                    padding: '10px 20px',
-                                    background: '#4CAF50',
-                                    color: 'white',
-                                    border: 'none',
-                                    borderRadius: '8px',
-                                    cursor: 'pointer',
-                                    fontSize: '14px'
-                                }}
-                            >
-                                Панель кондитера
-                            </button>
-                        )}
-                        <button onClick={handleLogout} className="logout-btn">
-                            Выйти
-                        </button>
-                    </div>
+                    <button onClick={handleLogout} className="logout-btn">
+                        Выйти
+                    </button>
                 </div>
 
                 <div className="dashboard-content">
@@ -156,7 +110,7 @@ export default function Dashboard() {
                                 <span className="info-label">Роль:</span>
                                 <span className="info-value">{user.role}</span>
                             </div>
-                            {/* <div className="info-item">
+                            <div className="info-item">
                                 <span className="info-label">Провайдер:</span>
                                 <span className="info-value">
                                     {user.provider ? (
@@ -165,23 +119,13 @@ export default function Dashboard() {
                                         'Email/пароль'
                                     )}
                                 </span>
-                            </div> */}
+                            </div>
                         </div>
                     </div>
 
                     <div className="info-card">
                         <h2>Ваши заказы</h2>
-                        {ordersLoading ? (
-                            <div className="loading">Загрузка заказов...</div>
-                        ) : orders.length === 0 ? (
-                            <p className="empty-state">У вас пока нет заказов</p>
-                        ) : (
-                            <div className="orders-list">
-                                {orders.map(order => (
-                                    <OrderCard key={order.id} order={order} />
-                                ))}
-                            </div>
-                        )}
+                        <p className="empty-state">У вас пока нет заказов</p>
                     </div>
                 </div>
             </div>

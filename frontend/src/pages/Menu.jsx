@@ -59,9 +59,6 @@ export default function MenuPage() {
 
     const handleAddToCart = async (product) => {
         const success = await addToCart(product.id, 1);
-        // if (success) {
-        //     alert(`${product.name} добавлено в корзину!`);
-        // }
     };
 
     const formats = [

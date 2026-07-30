@@ -8,7 +8,6 @@ export default function CheckoutPage() {
 
     const API_URL = 'http://localhost:8000';
 
-    // Состояния
     const [user, setUser] = useState(null);
     const [cafes, setCafes] = useState([]);
     const [selectedCafe, setSelectedCafe] = useState(null);
@@ -18,7 +17,6 @@ export default function CheckoutPage() {
     const [errors, setErrors] = useState({});
     const [successOrder, setSuccessOrder] = useState(null);
 
-    // Форма контактов
     const [formData, setFormData] = useState({
         contact_name: '',
         contact_phone: '',
@@ -26,20 +24,17 @@ export default function CheckoutPage() {
         comment: '',
     });
 
-    // Форма карты (имитация)
     const [cardData, setCardData] = useState({
         card_number: '',
         card_expiry: '',
         card_cvv: '',
     });
 
-    // Загрузка пользователя и кафе
     useEffect(() => {
         fetchUser();
         fetchCafes();
     }, []);
 
-    // Автозаполнение из профиля
     useEffect(() => {
         if (user) {
             setFormData(prev => ({
@@ -51,7 +46,6 @@ export default function CheckoutPage() {
         }
     }, [user]);
 
-    // Если корзина пуста — редирект
     useEffect(() => {
         if (!cartLoading && cart.length === 0 && !successOrder) {
             navigate('/cart');
@@ -96,15 +90,13 @@ export default function CheckoutPage() {
     const handleCardChange = (e) => {
         const { name, value } = e.target;
         
-        // Форматирование номера карты (XXXX XXXX XXXX XXXX)
         if (name === 'card_number') {
             const digits = value.replace(/\D/g, '').slice(0, 16);
             const formatted = digits.replace(/(.{4})/g, '$1 ').trim();
             setCardData(prev => ({ ...prev, [name]: formatted }));
             return;
         }
-        
-        // Форматирование срока (MM/YY)
+
         if (name === 'card_expiry') {
             const digits = value.replace(/\D/g, '').slice(0, 4);
             const formatted = digits.length > 2 
@@ -114,7 +106,6 @@ export default function CheckoutPage() {
             return;
         }
         
-        // CVV — только цифры
         if (name === 'card_cvv') {
             const digits = value.replace(/\D/g, '').slice(0, 3);
             setCardData(prev => ({ ...prev, [name]: digits }));
@@ -177,7 +168,6 @@ export default function CheckoutPage() {
                 return;
             }
 
-            // Успех!
             setSuccessOrder(data);
             clearCart();
 
@@ -189,7 +179,6 @@ export default function CheckoutPage() {
         }
     };
 
-    // Экран успеха
     if (successOrder) {
         return (
             <div className="checkout-page section_padding">
@@ -246,7 +235,6 @@ export default function CheckoutPage() {
                 <div className="checkout-grid">
                     <div className="checkout-main">
                         
-                        {/* Общие ошибки */}
                         {errors.general && (
                             <div className="checkout-section" style={{ background: '#FFE5E5' }}>
                                 <p style={{ color: '#C00', fontFamily: 'Comfortaa-Bold' }}>
@@ -255,7 +243,6 @@ export default function CheckoutPage() {
                             </div>
                         )}
 
-                        {/* Выбор кафе */}
                         <div className="checkout-section">
                             <h2 className="section-title">Выберите кафе для самовывоза</h2>
                             <div className="cafe-selector">
@@ -283,7 +270,6 @@ export default function CheckoutPage() {
                             </div>
                             {errors.cafe && <span className="error">{errors.cafe[0]}</span>}
 
-                            {/* Мини-карта для выбранного кафе */}
                             {selectedCafe && (
                                 <div className="cafe-map" style={{ marginTop: '15px' }}>
                                     <iframe
@@ -298,7 +284,6 @@ export default function CheckoutPage() {
                             )}
                         </div>
 
-                        {/* Время получения */}
                         <div className="checkout-section">
                             <h2 className="section-title">Время получения</h2>
                             <div className="time-selector">
@@ -334,7 +319,6 @@ export default function CheckoutPage() {
                             )}
                         </div>
 
-                        {/* Контактные данные */}
                         <div className="checkout-section">
                             <h2 className="section-title">Контактные данные</h2>
                             <div className="form-row">
@@ -374,7 +358,6 @@ export default function CheckoutPage() {
                             </div>
                         </div>
 
-                        {/* Комментарий */}
                         <div className="checkout-section">
                             <h2 className="section-title">Комментарий</h2>
                             <div className="form-group">
@@ -388,18 +371,9 @@ export default function CheckoutPage() {
                             </div>
                         </div>
 
-                        {/* Оплата картой онлайн */}
+
                         <div className="checkout-section">
                             <h2 className="section-title">Оплата картой онлайн</h2>
-                            {/* <div className="payment-info">
-                                <span className="payment-icon">💳</span>
-                                <div>
-                                    <strong>Безопасная оплата</strong>
-                                    <p style={{ fontSize: '13px', color: '#888', margin: '5px 0 0' }}>
-                                        Данные карты передаются по защищённому каналу
-                                    </p>
-                                </div>
-                            </div> */}
 
                             <div className="form-group" style={{ marginTop: '15px' }}>
                                 <label>Номер карты</label>
@@ -446,7 +420,6 @@ export default function CheckoutPage() {
                         </div>
                     </div>
 
-                    {/* Правая колонка — итог */}
                     <div className="checkout-sidebar">
                         <div className="order-summary">
                             <h3>Ваш заказ</h3>

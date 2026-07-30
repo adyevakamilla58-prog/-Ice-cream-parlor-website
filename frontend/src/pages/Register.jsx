@@ -51,7 +51,6 @@ export default function RegisterPage() {
                 return;
             }
 
-            // Успех — перенаправляем на dashboard
             navigate('/dashboard');
 
         } catch (error) {

@@ -15,7 +15,7 @@ class AuthService
             'first_name'     => $data['first_name'],
             'last_name'      => $data['last_name'],
             'email'          => $data['email'],
-            'password'       => $data['password'], // не Hash::make(), потому что есть cast
+            'password'       => $data['password'],
             'phone'          => $data['phone'] ?? null,
             'address'        => $data['address'] ?? null,
             'role'           => 'user',

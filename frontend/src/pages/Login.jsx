@@ -22,42 +22,43 @@ export default function LoginPage() {
     };
 
     const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setErrors({});
+        e.preventDefault();
+        setLoading(true);
+        setErrors({});
 
-    try {
-        const response = await fetch(`${API_URL}/api/login`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-            },
-            credentials: 'include',
-            body: JSON.stringify(formData),
-        });
+        try {
+            const response = await fetch(`${API_URL}/api/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'include',
+                body: JSON.stringify(formData),
+            });
 
-        const data = await response.json();
+            const data = await response.json();
 
-        if (!response.ok) {
-            if (data.errors) {
-                setErrors(data.errors);
-            } else {
-                setErrors({ general: data.message || 'Ошибка входа' });
+            if (!response.ok) {
+                if (data.errors) {
+                    setErrors(data.errors);
+                } else {
+                    setErrors({ general: data.message || 'Ошибка входа' });
+                }
+                return;
             }
-            return;
+
+            // Успех — перенаправляем на dashboard
+            navigate('/dashboard');
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            setErrors({ general: 'Ошибка соединения с сервером' });
+        } finally {
+            setLoading(false);
         }
-
-        navigate('/dashboard');
-
-    } catch (error) {
-        console.error('Ошибка:', error);
-        setErrors({ general: 'Ошибка соединения с сервером' });
-    } finally {
-        setLoading(false);
-    }
-};
+    };
 
     const handleGoogleLogin = (e) => {
         e.preventDefault();

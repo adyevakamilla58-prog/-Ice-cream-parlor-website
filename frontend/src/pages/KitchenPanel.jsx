@@ -6,7 +6,7 @@ export default function KitchenPanel() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
-    const API_URL = 'http://localhost:8000';
+    const API_URL = 'http://api.sweet.adyevaha.beget.tech';
 
     useEffect(() => {
         checkAuth();
@@ -26,7 +26,6 @@ export default function KitchenPanel() {
 
             const user = await res.json();
             
-            // Проверяем роль
             if (user.role !== 'chef' && user.role !== 'admin') {
                 setError('Доступ запрещен. Требуются права сотрудника.');
                 setLoading(false);
@@ -74,7 +73,7 @@ export default function KitchenPanel() {
             });
 
             if (res.ok) {
-                fetchOrders(); // Обновляем список
+                fetchOrders(); 
             } else {
                 const data = await res.json();
                 alert(data.error || 'Ошибка изменения статуса');

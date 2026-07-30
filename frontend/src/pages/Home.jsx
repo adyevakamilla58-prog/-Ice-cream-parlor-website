@@ -7,17 +7,14 @@ export default function HomePage() {
     const trackRef = useRef(null);
     const { addToCart } = useCart();
 
-    // Состояние для новинок
     const [newProducts, setNewProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Состояние для кнопок карусели
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(true);
 
     const API_URL = 'http://localhost:8000';
 
-    // Загружаем новинки с API
     useEffect(() => {
         fetchNewProducts();
     }, []);
@@ -39,7 +36,6 @@ export default function HomePage() {
         }
     };
 
-    // Логика карусели
     const getScrollStep = () => {
         if (!trackRef.current) return 364;
         const card = trackRef.current.querySelector('.new_cont_track_card');
@@ -64,7 +60,6 @@ export default function HomePage() {
         setCanScrollRight(trackRef.current.scrollLeft < maxScroll - 1);
     };
 
-    // Обновляем кнопки при изменении новинок
     useEffect(() => {
         const track = trackRef.current;
         if (!track || newProducts.length === 0) return;
@@ -79,17 +74,12 @@ export default function HomePage() {
         };
     }, [newProducts]);
 
-    // Добавление в корзину
     const handleAddToCart = async (product) => {
         const success = await addToCart(product.id, 1);
-        // if (success) {
-        //     alert(`${product.name} добавлено в корзину!`);
-        // }
     };
 
     return (
         <>
-            {/* HERO BLOCK */}
             <div className="first_cont">
                 <div className="left">
                     <p className="first_cont_title">НОВИНКА</p>
@@ -103,7 +93,6 @@ export default function HomePage() {
                 </div>
             </div>
 
-            {/* НОВИНКИ */}
             <div className="new_cont">
                 <p className="new_cont_title">НОВИНКИ</p>
                 <div className="new_cont_carousel">
@@ -168,7 +157,6 @@ export default function HomePage() {
                 </div>
             </div>
 
-            {/* О НАС */}
             <div className="onscont">
                 <p className="onscont_title">О НАС</p>
                 <div className="onscont_gallery">
